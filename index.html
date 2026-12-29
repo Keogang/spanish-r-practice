@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Práctica de la r vibrante</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700;800&display=swap">
+<style>
+:root{
+  --bg:#F2F5F9; --surface:#FFFFFF; --ink:#16213A; --muted:#55627D; --line:#D5DDEA;
+  --target:#C2255C; --target-bg:#FCE4EE; --tap:#1B5FB5; --tap-bg:#E3EEFB;
+  --good:#0E7C70; --good-bg:#DDF3EF; --close:#8A5A00; --close-bg:#FFF0D1;
+  --again:#4A5878; --again-bg:#E6EBF4; --primary:#2B3A8F; --primary-ink:#FFFFFF;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1526; --surface:#18213A; --ink:#E9EEF9; --muted:#A3AFC9; --line:#2D3856;
+    --target:#FF7BA6; --target-bg:#4A1A2F; --tap:#8DB8FF; --tap-bg:#1B2D4A;
+    --good:#5FD6C6; --good-bg:#12373A; --close:#F5C16A; --close-bg:#40300F;
+    --again:#B6C2DD; --again-bg:#27314D; --primary:#8FA2FF; --primary-ink:#0E1526;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1526; --surface:#18213A; --ink:#E9EEF9; --muted:#A3AFC9; --line:#2D3856;
+  --target:#FF7BA6; --target-bg:#4A1A2F; --tap:#8DB8FF; --tap-bg:#1B2D4A;
+  --good:#5FD6C6; --good-bg:#12373A; --close:#F5C16A; --close-bg:#40300F;
+  --again:#B6C2DD; --again-bg:#27314D; --primary:#8FA2FF; --primary-ink:#0E1526;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Atkinson Hyperlegible Next",Verdana,serif;font-size:17px;line-height:1.5}
+.wrap{max-width:640px;margin:0 auto;padding:16px 16px 40px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+h1{font-size:1.45rem;line-height:1.2;margin:0;font-weight:800}
+h1 mark{background:none;color:var(--target)}
+.sub{margin:2px 0 0;color:var(--muted);font-size:.92rem}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+.lang{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-weight:700;font-size:.85rem}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:5px}
+.tab{border:0;background:none;padding:11px 2px;border-radius:10px;font-weight:700;font-size:.92rem;color:var(--muted)}
+.tab[aria-selected="true"]{background:var(--primary);color:var(--primary-ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 13px;font-size:.92rem;font-weight:600}
+.chip[aria-pressed="true"]{border-color:var(--target);background:var(--target-bg);color:var(--target)}
+.seg{display:flex;align-items:center;gap:8px;margin:12px 0 14px;flex-wrap:wrap}
+.seg>span{font-size:.88rem;color:var(--muted);font-weight:600}
+.sb{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:.88rem;font-weight:700}
+.sb[aria-pressed="true"]{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}
+#chips2:empty{display:none}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:22px 18px 18px;text-align:center;margin-top:14px}
+.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:.88rem;margin-bottom:8px;gap:8px}
+.bar{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:6px}
+.bar i{display:block;height:100%;background:var(--primary);width:0;transition:width .25s}
+.target{font-weight:800;letter-spacing:.01em;line-height:1.15;margin:20px 0 18px;min-height:3.4em;display:grid;place-items:center}
+#tin{max-width:100%;overflow-wrap:break-word}
+.target.w{font-size:clamp(2.4rem,11vw,3.6rem)}
+.target.p{font-size:clamp(1.8rem,8vw,2.6rem)}
+.target.s{font-size:clamp(1.45rem,6.2vw,2rem);line-height:1.35}
+.wd{display:inline-block;border-radius:8px;padding:0 .06em;transition:background .12s}
+.wd.now{background:var(--line)}
+.target mark{background:none;color:inherit;border-radius:8px}
+.target mark.trill,.leg mark.trill{background:var(--target-bg);color:var(--target);padding:0 .08em;box-shadow:inset 0 -.14em 0 var(--target);border-radius:8px}
+.target mark.tap,.leg mark.tap{background:none;color:var(--tap);padding:0 .08em;box-shadow:inset 0 0 0 2px var(--tap);border-radius:8px}
+.leg mark{font-weight:700;padding:0 5px}
+.target mark.q{background:var(--line);box-shadow:inset 0 -.18em 0 var(--ink);padding:0 .08em}
+.target.buzz mark.trill{animation:buzz .35s linear 1}
+@keyframes buzz{0%,100%{transform:translateX(0)}15%{transform:translateX(-2px)}30%{transform:translateX(2px)}45%{transform:translateX(-2px)}60%{transform:translateX(2px)}75%{transform:translateX(-1px)}}
+@media (prefers-reduced-motion: reduce){.target.buzz mark{animation:none}.bar i,.wd{transition:none}}
+.spk{font-size:3.2rem}
+.big{font-size:3rem}
+.qp{font-weight:700;margin:0 0 10px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}
+.choice{border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:14px 8px;font-weight:800;font-size:1.1rem;line-height:1.25}
+.choice small{display:block;font-weight:600;font-size:.82rem;color:var(--muted)}
+.choice.tapB{border-color:var(--tap);color:var(--tap)}
+.choice.trillB{border-color:var(--target);color:var(--target)}
+.choice:disabled{cursor:default}
+.choice.ok{background:var(--good-bg);border-color:var(--good);color:var(--good)}
+.choice.bad{background:var(--close-bg);border-color:var(--close);color:var(--close)}
+.choice.ok small,.choice.bad small{color:inherit}
+.feed{min-height:1.5em;font-weight:700;margin:0 0 12px}
+.feed.ok{color:var(--good)}
+.feed.bad{color:var(--close)}
+.primary{display:block;width:100%;border:0;border-radius:14px;background:var(--primary);color:var(--primary-ink);padding:14px;font-weight:800;font-size:1rem;margin-bottom:12px}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.tool{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 8px;font-weight:700;font-size:.95rem}
+.tool.rec{background:var(--target-bg);border-color:var(--target);color:var(--target)}
+.tool.full{grid-column:1/-1}
+.slow{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px;font-size:.92rem;color:var(--muted)}
+.slow input{width:20px;height:20px;accent-color:var(--primary)}
+.voice{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px;font-size:.88rem;color:var(--muted)}
+.voice select{max-width:70%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 8px}
+audio{width:100%;margin:0 0 12px}
+.rate{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rate button{border:2px solid transparent;border-radius:14px;padding:14px 4px;font-weight:800;font-size:.98rem}
+.r-good{background:var(--good-bg);color:var(--good)}
+.r-close{background:var(--close-bg);color:var(--close)}
+.r-again{background:var(--again-bg);color:var(--again)}
+.nav{display:flex;justify-content:space-between;margin-top:12px}
+.nav button{border:0;background:none;color:var(--primary);font-weight:700;padding:8px 4px}
+.note{color:var(--muted);font-size:.88rem;margin:10px 0 0;min-height:1.3em}
+details{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:14px}
+summary{font-weight:700;cursor:pointer}
+details li{color:var(--muted);font-size:.95rem}
+details ul{padding-left:20px;margin:8px 0 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;text-align:center}
+.stats div{border-radius:12px;padding:10px 4px;font-size:.82rem;font-weight:600}
+.stats b{display:block;font-size:1.5rem;line-height:1.1}
+.s-good{background:var(--good-bg);color:var(--good)}
+.s-close{background:var(--close-bg);color:var(--close)}
+.s-again{background:var(--again-bg);color:var(--again)}
+.reset{margin-top:10px;border:1px solid var(--line);background:none;border-radius:10px;padding:8px 12px;font-size:.88rem;color:var(--muted)}
+.leg{margin-top:12px;font-size:.85rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1 id="title"></h1>
+      <p class="sub" id="sub"></p>
+    </div>
+    <button class="lang" id="langBtn">EN</button>
+  </header>
+
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="chips" id="chips" role="group"></div>
+  <div class="chips" id="chips2" role="group"></div>
+  <div class="seg" id="seg" role="group"><span id="hlLabel"></span></div>
+
+  <section class="card" aria-live="polite">
+    <div class="meta"><span id="catName"></span><span id="count"></span></div>
+    <div class="bar"><i id="prog"></i></div>
+    <div class="target w" id="target"><div id="tin"></div></div>
+
+    <div id="quiz" hidden>
+      <p class="qp" id="qPrompt"></p>
+      <div class="choices" id="choices"></div>
+      <p class="feed" id="qFeed"></p>
+    </div>
+
+    <div class="tools" id="tools">
+      <button class="tool" id="hear"></button>
+      <button class="tool" id="hearW"></button>
+      <button class="tool full" id="recBtn"></button>
+      <label class="slow"><input type="checkbox" id="slow"><span id="slowLbl"></span></label>
+      <div class="voice" id="voiceRow" hidden><label for="voiceSel" id="voiceLbl"></label><select id="voiceSel"></select></div>
+    </div>
+    <audio id="player" controls hidden></audio>
+
+    <button class="primary" id="rnext" hidden></button>
+    <div class="rate" id="rate"></div>
+    <div class="nav" id="nav">
+      <button id="prev"></button>
+      <button id="shuf"></button>
+      <button id="next"></button>
+    </div>
+    <p class="note" id="note"></p>
+  </section>
+
+  <p class="leg" id="leg"></p>
+
+  <details>
+    <summary id="statsTitle"></summary>
+    <div class="stats">
+      <div class="s-good"><b id="nGood">0</b><span id="lGood"></span></div>
+      <div class="s-close" id="sClose"><b id="nClose">0</b><span id="lClose"></span></div>
+      <div class="s-again"><b id="nAgain">0</b><span id="lAgain"></span></div>
+    </div>
+    <button class="reset" id="reset"></button>
+  </details>
+
+  <details>
+    <summary id="tipsTitle"></summary>
+    <ul id="tips"></ul>
+  </details>
+</div>
+
+<script>
+const T = {
+  es:{
+    title:'Práctica de la <mark>r</mark> vibrante', sub:'Palabras, frases, oraciones y retos',
+    words:'Palabras', phrases:'Frases', sentences:'Oraciones', reto:'Reto',
+    hear:'🔊 Escuchar modelo', hearW:'🐢 Palabra por palabra', rec:'🎙 Grabarme', stop:'⏹ Detener',
+    slow:'Voz lenta', voice:'Voz',
+    good:'Bien', close:'Casi', again:'Otra vez', prev:'Anterior', next:'Siguiente',
+    shuffleOn:'Orden al azar', shuffleOff:'En orden', of:'de',
+    hlLabel:'Resaltado', hl:{off:'Ninguno', trill:'Solo vibrante', both:'Simple y vibrante'},
+    legend:{
+      off:'Resaltado desactivado. Diga cada palabra y decida qué r necesita.',
+      trill:'<mark class="trill">r</mark> vibrante (varios toques). Las demás r son simples.',
+      both:'<mark class="trill">r</mark> vibrante (varios toques) &nbsp; <mark class="tap">r</mark> simple (un toque)'
+    },
+    statsTitle:'Mis resultados', reset:'Borrar resultados', confirmReset:'¿Borrar todos los resultados guardados?',
+    tipsTitle:'Consejos y regla rápida',
+    noVoice:'Este dispositivo no tiene voz en español. Use su propio modelo.',
+    noMic:'No se pudo usar el micrófono. Revise los permisos del navegador.',
+    recording:'Grabando…', replay:'Escuche su grabación y compárela con el modelo.',
+    cats:{all:'Todas', inicial:'r inicial', rr:'rr entre vocales', cons:'r después de n, l, s', simple:'r simple', mezcla:'Mezcla', contraste:'Simple vs. vibrante'},
+    modes:{choose:'¿Qué r es?', listen:'Escucha y elige', alt:'Alterna'},
+    qChoose:'La r subrayada, ¿es simple o vibrante?',
+    tapL:'Simple', tapS:'un toque', trillL:'Vibrante', trillS:'varios toques',
+    okFeed:'Correcto. Ahora dígalo en voz alta.',
+    badTap:'Esa r es simple. Dígalo con un solo toque.',
+    badTrill:'Esa r es vibrante. Dígalo con varios toques.',
+    qListen:'¿Qué palabra escuchó?', replayBtn:'🔊 Escuchar otra vez',
+    listenOk:'Correcto: «{w}».', listenBad:'Se dijo «{w}». Escuche otra vez y compare.',
+    listenNote:'La voz depende del dispositivo. Un adulto también puede decir la palabra en voz alta.',
+    altPrompt:'Diga cuatro veces, sin pausa larga: {a}, {b}, {a}, {b}.',
+    altNote:'Cambie de r sin detenerse entre las palabras.',
+    roundDone:'Ronda completa', roundScore:'{n} de {m} correctas', newRound:'Nueva ronda',
+    tips:[
+      'Regla rápida: entre vocales, r es simple (pero) y rr es vibrante (perro).',
+      'La r es vibrante al inicio de palabra (rosa) y después de n, l, s (Enrique, alrededor, Israel).',
+      'La r en grupos como tr, br, pr, gr, fr y al final de sílaba (tres, libro, carta) es simple.',
+      'Relaje la lengua y apoye los lados contra los dientes de arriba.',
+      'Deje la punta suelta cerca de los alvéolos (la cresta detrás de los dientes).',
+      'Sople aire de forma constante para que la punta vibre.',
+      'Descanse si siente tensión en la mandíbula o en la lengua.'
+    ],
+    clin:'Esta herramienta sirve para practicar. No reemplaza una evaluación clínica.'
+  },
+  en:{
+    title:'Trilled <mark>r</mark> practice', sub:'Words, phrases, sentences, and challenges',
+    words:'Words', phrases:'Phrases', sentences:'Sentences', reto:'Challenge',
+    hear:'🔊 Hear model', hearW:'🐢 Word by word', rec:'🎙 Record me', stop:'⏹ Stop',
+    slow:'Slow voice', voice:'Voice',
+    good:'Good', close:'Close', again:'Try again', prev:'Back', next:'Next',
+    shuffleOn:'Shuffled', shuffleOff:'In order', of:'of',
+    hlLabel:'Highlight', hl:{off:'None', trill:'Trill only', both:'Tap and trill'},
+    legend:{
+      off:'Highlighting is off. Say each word and decide which r it needs.',
+      trill:'<mark class="trill">r</mark> trill (many taps). Every other r is a tap.',
+      both:'<mark class="trill">r</mark> trill (many taps) &nbsp; <mark class="tap">r</mark> tap (one tap)'
+    },
+    statsTitle:'My results', reset:'Clear results', confirmReset:'Clear all saved results?',
+    tipsTitle:'Tips and quick rule',
+    noVoice:'This device has no Spanish voice. Use your own model.',
+    noMic:'Microphone unavailable. Check the browser permissions.',
+    recording:'Recording…', replay:'Listen to the recording and compare it with the model.',
+    cats:{all:'All', inicial:'Word-initial r', rr:'rr between vowels', cons:'r after n, l, s', simple:'Tap r', mezcla:'Mixed', contraste:'Tap vs. trill'},
+    modes:{choose:'Which r?', listen:'Listen and pick', alt:'Alternate'},
+    qChoose:'Is the underlined r a tap or a trill?',
+    tapL:'Tap', tapS:'one tap', trillL:'Trill', trillS:'many taps',
+    okFeed:'Correct. Now say it out loud.',
+    badTap:'That r is a tap. Say it with one tap.',
+    badTrill:'That r is a trill. Say it with many taps.',
+    qListen:'Which word did you hear?', replayBtn:'🔊 Hear it again',
+    listenOk:'Correct: “{w}”.', listenBad:'The word was “{w}”. Listen again and compare.',
+    listenNote:'The voice depends on the device. An adult can also say the word aloud.',
+    altPrompt:'Say it four times without a long pause: {a}, {b}, {a}, {b}.',
+    altNote:'Switch r sounds without stopping between the words.',
+    roundDone:'Round complete', roundScore:'{n} of {m} correct', newRound:'New round',
+    tips:[
+      'Quick rule: between vowels, r is a tap (pero) and rr is a trill (perro).',
+      'The r is a trill at the start of a word (rosa) and after n, l, s (Enrique, alrededor, Israel).',
+      'The r in clusters like tr, br, pr, gr, fr and at the end of a syllable (tres, libro, carta) is a tap.',
+      'Relax the tongue and rest its sides against the upper teeth.',
+      'Keep the tip loose near the alveolar ridge (the bump behind the upper teeth).',
+      'Push a steady stream of air so the tip can vibrate.',
+      'Rest if the jaw or tongue feels tense.'
+    ],
+    clin:'This tool supports practice. It does not replace a clinical evaluation.'
+  }
+};
+
+const DATA = {
+  words:{
+    inicial:['rosa','rana','ratón','río','rojo','reloj','rueda','regalo','ropa','risa','rápido','rey','roca','remo','radio','ramo'],
+    rr:['perro','carro','tierra','guitarra','torre','zorro','barro','arriba','cerro','burro','sierra','arroz','ahorro','cigarro'],
+    cons:['alrededor','enredar','Enrique','Israel','honra','enrollar','sonrisa','enrojecer','enriquecer'],
+    simple:['pero','caro','pera','toro','mira','cero','para','ahora','tres','brazo','fruta','libro','cuatro','color','amor'],
+    mezcla:['carretera','ferrocarril','terremoto','guerrero','arrugar','recordar','retrato','romper','rareza','restaurante','correr','borrador'],
+    contraste:['pero / perro','caro / carro','coro / corro','cero / cerro','para / parra','pera / perra','ahora / ahorra']
+  },
+  phrases:{
+    inicial:['la rosa roja','un río rápido','el rey rico','mi ropa roja','el ratón y el reloj','la rueda rota','un regalo rojo','la risa rápida'],
+    rr:['el perro corre','un carro rojo','la torre alta','tierra de barro','el burro del cerro','corre hacia arriba','arroz con pollo','la carretera larga'],
+    cons:['alrededor del río','una sonrisa rara','Enrique enrolla','Israel sonríe','honra a su abuela','enrolla la cuerda'],
+    simple:['la pera madura','el toro grande','tres libros','cuatro frutas','color verde','mira el cielo','para mi hermano'],
+    mezcla:['el perro y la pera','para el carro rojo','Rosa mira la torre','tierra para el burro','el ferrocarril rápido','un retrato de Rosa','recordar el río'],
+    contraste:['un carro caro','una perra y una pera','el coro corre','un cerro con cero casas','ahora ahorra']
+  },
+  sentences:{
+    inicial:['La rana roja salta sobre la roca.','Rosa recibe un regalo rojo.','Ricardo repara la radio rota.','El rey recibe a Raquel.','Ramón remó en el río.'],
+    rr:['El perro corre por la carretera.','El burro carga arroz en el cerro.','Hay barro en la tierra del cerro.','Los perros corren detrás del carro rojo.','Carlos toca la guitarra en la torre.'],
+    cons:['Enrique enrolla la ropa roja.','Israel sonríe cuando ve el río.','Él honra a su abuela con una sonrisa.','Hay rosas rojas alrededor del río.'],
+    simple:['Mi hermano pinta un toro grande.','Mira por la ventana, hay tres pájaros.','Quiero una pera para mi hermana.','Ahora vamos a comprar fruta.'],
+    mezcla:['El perro quiere comer una pera.','Rosa corre para tomar el tren.','Ricardo guarda el carro en el garaje.','El burro grande corre por la carretera.','Mi hermano recoge la ropa del suelo.'],
+    contraste:['El perro corre, pero el carro es caro.','Ahora ahorro para comprar una pera.','Rosa compra un carro caro.','El coro canta, pero yo corro.']
+  }
+};
+const CATS = ['inicial','rr','cons','simple','mezcla','contraste'];
+const LEVELS = ['words','phrases','sentences'];
+const CLS = {words:'w', phrases:'p', sentences:'s'};
+const KEY = 'rr-practice-v2';
+
+let lang='es', view='practice', level='words', cat='all', idx=0, shuffle=false, order=[], items=[];
+let hlMode='both', rmode='choose', rlevel='words';
+let deck=[], cur=null, answered=false, roundOK=0;
+let results={}, voiceName='';
+let rec=null, chunks=[], lastURL=null;
+
+const $ = id => document.getElementById(id);
+const t = k => T[lang][k];
+const tf = (k, v) => t(k).replace(/\{(\w+)\}/g, (_,n) => v[n]);
+
+function load(){
+  try{
+    const o = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem('rr-practice-v1') || '{}');
+    results = o.results || {}; lang = o.lang || 'es'; hlMode = o.hlMode || 'both'; voiceName = o.voiceName || '';
+  }catch(e){}
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify({results, lang, hlMode, voiceName})); }catch(e){}
+}
+
+/* ---------- r classification ---------- */
+function isLetter(c){ return /[a-záéíóúüñ]/i.test(c || ''); }
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function rSounds(text){
+  const out = [];
+  for(let i=0;i<text.length;i++){
+    if(text[i].toLowerCase() !== 'r') continue;
+    const prev = i>0 ? text[i-1].toLowerCase() : ' ';
+    if(text[i+1] && text[i+1].toLowerCase()==='r'){ out.push({s:i,l:2,type:'trill'}); i++; continue; }
+    out.push({s:i,l:1,type:(!isLetter(prev) || 'nls'.includes(prev)) ? 'trill' : 'tap'});
+  }
+  return out;
+}
+/* mode: off | trill | both. q: start index of the r to underline (quiz), or -1. */
+function render(text, mode, q){
+  const snd = {}; rSounds(text).forEach(o => snd[o.s] = o);
+  let out = '', inWord = false;
+  for(let i=0;i<text.length;i++){
+    const c = text[i], sp = /\s/.test(c);
+    if(!sp && !inWord){ out += '<span class="wd">'; inWord = true; }
+    if(sp && inWord){ out += '</span>'; inWord = false; }
+    const o = snd[i];
+    if(o){
+      const seg = text.substr(i, o.l);
+      let cls = (mode==='both' || (mode==='trill' && o.type==='trill')) ? o.type : '';
+      if(i===q) cls += ' q';
+      out += cls.trim() ? '<mark class="'+cls.trim()+'">'+esc(seg)+'</mark>' : esc(seg);
+      i += o.l - 1;
+    } else out += esc(c);
+  }
+  if(inWord) out += '</span>';
+  return out;
+}
+const wordCount = s => s.split(/\s+/).filter(x => /[a-záéíóúñü]/i.test(x)).length;
+function shuf(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+/* ---------- practice deck ---------- */
+function pool(){
+  const L = DATA[level], keys = cat==='all' ? CATS : [cat];
+  const seen = new Set(), list = [];
+  keys.forEach(k => (L[k]||[]).forEach(x => { if(!seen.has(x)){ seen.add(x); list.push({text:x, cat:k}); } }));
+  return list;
+}
+function buildOrder(){
+  items = pool();
+  order = items.map((_,i)=>i);
+  if(shuffle) order = shuf(order);
+  idx = 0;
+}
+
+/* ---------- challenge deck ---------- */
+function buildDeck(){
+  idx = 0; roundOK = 0; answered = false; cur = null;
+  const pairs = DATA.words.contraste.map(p => p.split(' / '));
+  if(rmode==='choose'){
+    const src = DATA[rlevel], seen = new Set(), texts = [];
+    CATS.forEach(k => (src[k]||[]).forEach(x => x.split(' / ').forEach(w => { if(!seen.has(w)){ seen.add(w); texts.push(w); } })));
+    const cand = {trill:[], tap:[]};
+    texts.forEach(tx => rSounds(tx).forEach(o => cand[o.type].push({text:tx, q:o.s, type:o.type})));
+    const used = new Set();
+    const pick = (arr, n) => { const out=[]; shuf(arr).forEach(c => { if(out.length<n && !used.has(c.text)){ used.add(c.text); out.push(c); } }); return out; };
+    deck = shuf(pick(cand.tap,6).concat(pick(cand.trill,6)));
+  } else if(rmode==='listen'){
+    deck = shuf(pairs).map(w => ({w, ans: Math.random()<.5 ? 0 : 1}));
+  } else {
+    deck = shuf(pairs).map(w => ({w}));
+  }
+}
+
+/* ---------- audio ---------- */
+let voices = [], spkTok = 0, keepU = null;
+const wait = ms => new Promise(r => setTimeout(r, ms));
+function esVoices(){ return voices.filter(v => /^es/i.test(v.lang)); }
+function getVoice(){
+  const l = esVoices();
+  return l.find(v => v.name===voiceName) || l.find(v => /^es[-_]MX/i.test(v.lang)) || l[0];
+}
+function populateVoices(){
+  try{ voices = speechSynthesis.getVoices(); }catch(e){ voices = []; }
+  const l = esVoices(), sel = $('voiceSel');
+  sel.innerHTML = l.map(v => '<option value="'+esc(v.name)+'">'+esc(v.name)+' ('+esc(v.lang)+')</option>').join('');
+  const v = getVoice(); if(v) sel.value = v.name;
+  $('voiceRow').hidden = l.length < 2;
+}
+if('speechSynthesis' in window){ populateVoices(); speechSynthesis.onvoiceschanged = populateVoices; }
+function say(txt, rate, v){
+  return new Promise(res => {
+    const u = new SpeechSynthesisUtterance(txt);
+    u.voice = v; u.lang = v.lang; u.rate = rate; u.onend = res; u.onerror = res;
+    keepU = u; speechSynthesis.speak(u);
+  });
+}
+function stopAudio(){
+  spkTok++;
+  try{ speechSynthesis.cancel(); }catch(e){}
+  document.querySelectorAll('.wd.now').forEach(e => e.classList.remove('now'));
+}
+async function playSeq(parts, opt){
+  opt = opt || {};
+  const v = getVoice();
+  if(!('speechSynthesis' in window) || !v){ $('note').textContent = t('noVoice'); return; }
+  stopAudio();
+  const my = spkTok, slow = $('slow').checked;
+  const rate = slow ? (opt.slowRate || 0.6) : (opt.rate || 0.85);
+  const el = $('target'); el.classList.remove('buzz'); void el.offsetWidth; el.classList.add('buzz');
+  $('note').textContent = '';
+  for(const p of parts){
+    if(my !== spkTok) return;
+    if(p.el) p.el.classList.add('now');
+    await say(p.text, rate, v);
+    if(p.el) p.el.classList.remove('now');
+    await wait(p.pause != null ? p.pause : (opt.pause || 300));
+  }
+}
+function chunksOf(text){
+  if(text.includes(' / ')) return text.split(' / ').map(x => ({text:x, pause:700}));
+  const m = text.match(/[^,.;:?!¿¡]+[,.;:?!]?/g) || [text];
+  return m.map(s => ({text:s.trim(), pause:450})).filter(p => /[a-záéíóúñü]/i.test(p.text));
+}
+function curText(){
+  if(view==='practice') return items.length ? items[order[idx]].text : '';
+  if(rmode==='choose') return cur ? cur.text : '';
+  return '';
+}
+function speakCurrent(){
+  if(view==='practice' || rmode==='choose'){ const tx = curText(); if(tx) playSeq(chunksOf(tx)); return; }
+  if(!cur) return;
+  if(rmode==='listen') playSeq([{text:cur.w[cur.ans]}]);
+  else { const [a,b] = cur.w; playSeq([a,b,a,b].map(x => ({text:x, pause:600})), {rate:.8, slowRate:.6}); }
+}
+function speakWords(){
+  const els = [...document.querySelectorAll('#tin .wd')].filter(e => /[a-záéíóúñü]/i.test(e.textContent));
+  playSeq(els.map(e => ({text:e.textContent.replace(/[.,;:!?¿¡]/g,''), el:e, pause:650})), {rate:.7, slowRate:.5});
+}
+
+/* ---------- recording ---------- */
+function setRecUI(on){
+  $('recBtn').textContent = on ? t('stop') : t('rec');
+  $('recBtn').classList.toggle('rec', !!on);
+}
+async function toggleRec(){
+  try{
+    if(rec && rec.state==='recording'){ rec.stop(); return; }
+    stopAudio();
+    const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+    rec = new MediaRecorder(stream); chunks = [];
+    rec.ondataavailable = e => chunks.push(e.data);
+    rec.onstop = () => {
+      stream.getTracks().forEach(x => x.stop());
+      const blob = new Blob(chunks, {type: rec.mimeType || 'audio/webm'});
+      if(lastURL) URL.revokeObjectURL(lastURL);
+      lastURL = URL.createObjectURL(blob);
+      const p = $('player'); p.src = lastURL; p.hidden = false;
+      p.play().catch(()=>{});
+      setRecUI(false); $('note').textContent = t('replay');
+    };
+    rec.start(); setRecUI(true); $('note').textContent = t('recording');
+  }catch(e){ setRecUI(false); $('note').textContent = t('noMic'); }
+}
+
+/* ---------- stats ---------- */
+function statKey(){ return view==='practice' ? level : 'reto-'+rmode; }
+function bump(k){
+  const key = statKey();
+  const r = results[key] || (results[key] = {good:0, close:0, again:0});
+  r[k]++; save(); renderStats();
+}
+function renderStats(){
+  const r = results[statKey()] || {good:0, close:0, again:0};
+  $('nGood').textContent = r.good; $('nClose').textContent = r.close; $('nAgain').textContent = r.again;
+  $('sClose').hidden = view==='reto' && rmode!=='alt';
+}
+
+/* ---------- rendering ---------- */
+function mkBtn(cls, html, fn, v){
+  const b = document.createElement('button');
+  b.className = cls; b.innerHTML = html; if(v!==undefined) b.dataset.v = v; b.onclick = fn; return b;
+}
+function setTarget(html, cls){ $('target').className = 'target ' + cls; $('tin').innerHTML = html; }
+function resetCard(){
+  stopAudio();
+  $('player').hidden = true; $('note').textContent = '';
+  ['quiz','tools','rnext','rate','nav'].forEach(id => $(id).hidden = true);
+  $('hear').hidden = false; $('recBtn').hidden = false; $('hear').textContent = t('hear');
+  $('qFeed').textContent = ''; $('qFeed').className = 'feed'; $('choices').innerHTML = '';
+}
+
+function renderChrome(){
+  document.documentElement.lang = lang;
+  $('title').innerHTML = t('title'); $('sub').textContent = t('sub');
+  $('langBtn').textContent = lang==='es' ? 'EN' : 'ES';
+  $('langBtn').setAttribute('aria-label', lang==='es' ? 'Switch to English' : 'Cambiar a español');
+
+  $('tabs').innerHTML = '';
+  LEVELS.concat(['reto']).forEach(l => {
+    const sel = l==='reto' ? view==='reto' : (view==='practice' && l===level);
+    const b = mkBtn('tab', t(l), () => {
+      if(l==='reto'){ view='reto'; buildDeck(); } else { view='practice'; level=l; buildOrder(); }
+      renderAll();
+    });
+    b.setAttribute('role','tab'); b.setAttribute('aria-selected', String(sel));
+    $('tabs').appendChild(b);
+  });
+
+  $('chips').innerHTML = ''; $('chips2').innerHTML = '';
+  if(view==='practice'){
+    ['all'].concat(CATS).forEach(k => {
+      const b = mkBtn('chip', T[lang].cats[k], () => { cat=k; buildOrder(); renderAll(); });
+      b.setAttribute('aria-pressed', String(k===cat)); $('chips').appendChild(b);
+    });
+  } else {
+    ['choose','listen','alt'].forEach(m => {
+      const b = mkBtn('chip', T[lang].modes[m], () => { rmode=m; buildDeck(); renderAll(); });
+      b.setAttribute('aria-pressed', String(m===rmode)); $('chips').appendChild(b);
+    });
+    if(rmode==='choose'){
+      LEVELS.forEach(l => {
+        const b = mkBtn('chip', t(l), () => { rlevel=l; buildDeck(); renderAll(); });
+        b.setAttribute('aria-pressed', String(l===rlevel)); $('chips2').appendChild(b);
+      });
+    }
+  }
+
+  const showSeg = view==='practice' || rmode==='alt';
+  $('seg').hidden = !showSeg;
+  [...$('seg').querySelectorAll('.sb')].forEach(e => e.remove());
+  ['off','trill','both'].forEach(m => {
+    const b = mkBtn('sb', T[lang].hl[m], () => { hlMode=m; save(); renderAll(); });
+    b.setAttribute('aria-pressed', String(m===hlMode)); $('seg').appendChild(b);
+  });
+  $('hlLabel').textContent = t('hlLabel');
+
+  $('hearW').textContent = t('hearW');
+  setRecUI(rec && rec.state==='recording');
+  $('slowLbl').textContent = t('slow'); $('voiceLbl').textContent = t('voice');
+  $('rate').innerHTML = '';
+  [['good','r-good'],['close','r-close'],['again','r-again']].forEach(([k,c]) => $('rate').appendChild(mkBtn(c, t(k), () => rate(k))));
+  $('prev').textContent = '‹ ' + t('prev'); $('next').textContent = t('next') + ' ›';
+  $('shuf').textContent = '🔀 ' + (shuffle ? t('shuffleOn') : t('shuffleOff'));
+  $('statsTitle').textContent = t('statsTitle');
+  $('lGood').textContent = t('good'); $('lClose').textContent = t('close'); $('lAgain').textContent = t('again');
+  $('reset').textContent = t('reset'); $('tipsTitle').textContent = t('tipsTitle');
+  $('tips').innerHTML = T[lang].tips.map(x => '<li>'+esc(x)+'</li>').join('');
+}
+function renderLegend(){
+  const m = (view==='practice' || rmode==='alt') ? hlMode : 'both';
+  $('leg').innerHTML = (view==='reto' && rmode!=='alt' ? '' : t('legend')[m] + '<br>') + t('clin');
+}
+
+function renderAll(){
+  renderChrome();
+  if(view==='practice') renderCard(); else renderReto();
+  renderLegend(); renderStats();
+}
+
+function syncTools(){ $('hear').classList.toggle('full', $('hearW').hidden); }
+function renderCard(){
+  resetCard();
+  $('tools').hidden = false; $('rate').hidden = false; $('nav').hidden = false;
+  if(!items.length){ setTarget('', CLS[level]); return; }
+  const it = items[order[idx]];
+  setTarget(render(it.text, hlMode, -1), CLS[level]);
+  $('hearW').hidden = wordCount(it.text) < 2; syncTools();
+  $('catName').textContent = T[lang].cats[it.cat];
+  $('count').textContent = (idx+1)+' '+t('of')+' '+items.length;
+  $('prog').style.width = ((idx+1)/items.length*100)+'%';
+}
+
+function renderReto(){
+  resetCard();
+  const n = deck.length;
+  $('catName').textContent = T[lang].modes[rmode];
+  if(idx >= n){
+    setTarget(rmode==='alt' ? '✔' : '<div class="big">'+roundOK+' / '+n+'</div>', 'w');
+    $('qFeed').textContent = t('roundDone') + (rmode==='alt' ? '' : '. ' + tf('roundScore', {n:roundOK, m:n}));
+    $('qFeed').className = 'feed ok'; $('quiz').hidden = false; $('qPrompt').textContent = '';
+    $('rnext').hidden = false; $('rnext').textContent = t('newRound');
+    $('count').textContent = n+' '+t('of')+' '+n; $('prog').style.width = '100%';
+    return;
+  }
+  cur = deck[idx]; answered = false;
+  $('count').textContent = (idx+1)+' '+t('of')+' '+n;
+  $('prog').style.width = ((idx+1)/n*100)+'%';
+
+  if(rmode==='choose'){
+    setTarget(render(cur.text, 'off', cur.q), CLS[rlevel]);
+    $('quiz').hidden = false; $('qPrompt').textContent = t('qChoose');
+    const bs = [
+      mkBtn('choice tapB', t('tapL')+'<small>'+t('tapS')+'</small>', () => answerChoose('tap', bs), 'tap'),
+      mkBtn('choice trillB', t('trillL')+'<small>'+t('trillS')+'</small>', () => answerChoose('trill', bs), 'trill')
+    ];
+    bs.forEach(b => $('choices').appendChild(b));
+  } else if(rmode==='listen'){
+    setTarget('<span class="spk" aria-hidden="true">🔊</span>', 'w');
+    $('quiz').hidden = false; $('qPrompt').textContent = t('qListen');
+    const bs = cur.w.map((w,i) => mkBtn('choice', esc(w), () => answerListen(i, bs), i));
+    bs.forEach(b => $('choices').appendChild(b));
+    $('tools').hidden = false; $('hearW').hidden = true; $('recBtn').hidden = true;
+    $('hear').textContent = t('replayBtn');
+    $('note').textContent = t('listenNote');
+    setTimeout(() => { if(view==='reto' && rmode==='listen' && !answered) speakCurrent(); }, 250);
+  } else {
+    setTarget(render(cur.w[0], hlMode, -1)+' <span aria-hidden="true">–</span> '+render(cur.w[1], hlMode, -1), 'p');
+    $('quiz').hidden = false; $('qPrompt').textContent = tf('altPrompt', {a:cur.w[0], b:cur.w[1]});
+    $('qFeed').textContent = t('altNote');
+    $('tools').hidden = false; $('hearW').hidden = true; $('rate').hidden = false;
+  }
+  if(rmode!=='listen') $('hear').textContent = t('hear');
+  syncTools();
+}
+
+function revealTools(){
+  $('tools').hidden = false; $('recBtn').hidden = false; $('hear').textContent = t('hear');
+  $('hearW').hidden = !(rmode==='choose' && wordCount(cur.text) > 1);
+  $('rnext').hidden = false; $('rnext').textContent = t('next') + ' ›';
+  syncTools();
+  $('rnext').focus();
+}
+function answerChoose(choice, bs){
+  if(answered) return; answered = true;
+  const ok = choice === cur.type;
+  if(ok) roundOK++;
+  bump(ok ? 'good' : 'again');
+  bs.forEach(b => { b.disabled = true; if(b.dataset.v===cur.type) b.classList.add('ok'); else if(b.dataset.v===choice) b.classList.add('bad'); });
+  $('qFeed').textContent = ok ? t('okFeed') : t(cur.type==='tap' ? 'badTap' : 'badTrill');
+  $('qFeed').className = 'feed ' + (ok ? 'ok' : 'bad');
+  $('tin').innerHTML = render(cur.text, 'both', -1);
+  revealTools();
+}
+function answerListen(i, bs){
+  if(answered) return; answered = true;
+  const ok = i === cur.ans;
+  if(ok) roundOK++;
+  bump(ok ? 'good' : 'again');
+  bs.forEach(b => { b.disabled = true; if(+b.dataset.v===cur.ans) b.classList.add('ok'); else if(+b.dataset.v===i) b.classList.add('bad'); });
+  const w = cur.w[cur.ans];
+  $('qFeed').textContent = tf(ok ? 'listenOk' : 'listenBad', {w});
+  $('qFeed').className = 'feed ' + (ok ? 'ok' : 'bad');
+  $('note').textContent = '';
+  setTarget(render(cur.w[0], 'both', -1)+' <span aria-hidden="true">/</span> '+render(cur.w[1], 'both', -1), 'p');
+  revealTools(); $('hearW').hidden = true; syncTools();
+}
+
+function go(d){
+  if(!items.length) return;
+  idx = (idx + d + items.length) % items.length;
+  renderCard();
+}
+function rate(k){
+  bump(k);
+  if(view==='practice') go(1); else { idx++; renderReto(); }
+}
+
+$('hear').onclick = speakCurrent;
+$('hearW').onclick = speakWords;
+$('recBtn').onclick = toggleRec;
+$('next').onclick = () => go(1);
+$('prev').onclick = () => go(-1);
+$('rnext').onclick = () => { if(idx >= deck.length){ buildDeck(); } else { idx++; } renderReto(); };
+$('shuf').onclick = () => { shuffle = !shuffle; buildOrder(); renderAll(); };
+$('langBtn').onclick = () => { lang = lang==='es' ? 'en' : 'es'; save(); renderAll(); };
+$('voiceSel').onchange = e => { voiceName = e.target.value; save(); };
+$('reset').onclick = () => { if(confirm(t('confirmReset'))){ results = {}; save(); renderStats(); } };
+
+load();
+buildOrder();
+renderAll();
+</script>
+</body>
+</html>
